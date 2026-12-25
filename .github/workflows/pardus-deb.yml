@@ -1,0 +1,39 @@
+name: ErciyesAI Pardus DEB Olustur
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pardus Klasor Yapisini Hazirla
+        run: |
+          mkdir -p paket/usr/local/bin
+          mkdir -p paket/usr/share/applications
+          mkdir -p paket/usr/share/erciyesai
+          
+          cp erciyes.py paket/usr/share/erciyesai/
+          cp requirements.txt paket/usr/share/erciyesai/
+          cp erciyesai.desktop paket/usr/share/applications/
+          
+          echo '#!/bin/bash' > paket/usr/local/bin/erciyesai
+          echo 'python3 /usr/share/erciyesai/erciyes.py "$@"' >> paket/usr/local/bin/erciyesai
+          chmod +x paket/usr/local/bin/erciyesai
+
+      - name: DEB Paketle
+        uses: jiro4989/build-deb-action@v4
+        with:
+          package: erciyesai
+          package_root: paket
+          maintainer: "Cihtafa <goknursinan.gs@gmail.com>"
+          version: "1.0.0"
+          arch: "all"
+          depends: "python3, python3-pip, python3-tk"
+          desc: "Ekranin kosesinde duran, sohbet hafizali yerli masaustu yapay zeka asistani."
+
+      - name: Hazir Paketi Indirilebilir Yap
+        uses: actions/upload-artifact@v4
+        with:
+          name: erciyesai-pardus-deb
+          path: "*.deb"
